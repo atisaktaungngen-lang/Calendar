@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <title>ปฏิทินและนาฬิกาปลุก</title>
+  <style>
+    body { font-family: "Arial", sans-serif; text-align: center; margin: 20px; }
+    h1 { margin-bottom: 10px; }
+    #clock { font-size: 2em; margin: 20px; color: #2c3e50; }
+
+    /* ปฏิทิน */
+    table { border-collapse: collapse; margin: auto; }
+    th, td { border: 1px solid #ccc; padding: 10px; width: 50px; height: 50px; text-align: center; }
+    th { background: #f39c12; color: white; }
+    td { background: #fdfdfd; }
+    td.today { background: #2ecc71; color: white; font-weight: bold; }
+
+    /* ตั้งปลุก */
+    #alarmBox { margin-top: 20px; }
+    input, button { padding: 5px; font-size: 1em; }
+    #status { margin-top: 10px; font-weight: bold; color: #e74c3c; }
+  </style>
+</head>
+<body>
+  <h1>📅 ปฏิทินและนาฬิกาปลุก ⏰</h1>
+
+  <!-- นาฬิกาปัจจุบัน -->
+  <div id="clock"></div>
+
+  <!-- ปฏิทิน -->
+  <div>
+    <select id="month"></select>
+    <select id="year"></select>
+    <button onclick="generateCalendar()">แสดงปฏิทิน</button>
+  </div>
+  <div id="calendar"></div>
+
+  <!-- ตั้งนาฬิกาปลุก -->
+  <div id="alarmBox">
+    <h2>ตั้งนาฬิกาปลุก</h2>
+    <input type="time" id="alarmTime">
+    <button onclick="setAlarm()">ตั้งปลุก</button>
+    <p id="status"></p>
+  </div>
+
+  <audio id="alarmSound">
+    <source src="https://www.soundjay.com/button/beep-07.wav" type="audio/wav">
+  </audio>
+
+  <script>
+    // แสดงนาฬิกา
+    function updateClock() {
+      let now = new Date();
+      document.getElementById("clock").innerText = now.toLocaleTimeString();
+      if (alarm && now.getHours() === alarm.hours && now.getMinutes() === alarm.minutes && now.getSeconds() === 0) {
+        document.getElementById("alarmSound").play();
+        alert("⏰ ได้เวลาตื่นแล้ว!");
+        alarm = null;
+        document.getElementById("status").innerText = "";
+      }
+    }
+    setInterval(updateClock, 1000);
+
+    // สร้างปฏิทิน
+    function generateCalendar() {
+      let month = parseInt(document.getElementById("month").value);
+      let year = parseInt(document.getElementById("year").value);
+      let firstDay = new Date(year, month, 1).getDay();
+      let daysInMonth = new Date(year, month + 1, 0).getDate();
+      let today = new Date();
+
+      let table = "<table><tr><th>อา</th><th>จ</th><th>อ</th><th>พ</th><th>พฤ</th><th>ศ</th><th>ส</th></tr><tr>";
+
+      for (let i = 0; i < firstDay; i++) table += "<td></td>";
+
+      for (let d = 1; d <= daysInMonth; d++) {
+        let cls = (d === today.getDate() && month === today.getMonth() && year === today.getFullYear()) ? "today" : "";
+        table += `<td class="${cls}">${d}</td>`;
+        if ((d + firstDay) % 7 === 0) table += "</tr><tr>";
+      }
+
+      table += "</tr></table>";
+      document.getElementById("calendar").innerHTML = table;
+    }
+
+    // ตั้งค่าเดือน/ปีใน select
+    let monthSel = document.getElementById("month");
+    let yearSel = document.getElementById("year");
+    let now = new Date();
+    for (let m = 0; m < 12; m++) {
+      let opt = document.createElement("option");
+      opt.value = m;
+      opt.text = new Date(2000, m).toLocaleString("th-TH", { month: "long" });
+      if (m === now.getMonth()) opt.selected = true;
+      monthSel.add(opt);
+    }
+    for (let y = now.getFullYear() - 5; y <= now.getFullYear() + 5; y++) {
+      let opt = document.createElement("option");
+      opt.value = y;
+      opt.text = y;
+      if (y === now.getFullYear()) opt.selected = true;
+      yearSel.add(opt);
+    }
+    generateCalendar();
+
+    // ตั้งนาฬิกาปลุก
+    let alarm = null;
+    function setAlarm() {
+      let input = document.getElementById("alarmTime").value;
+      if (input) {
+        let parts = input.split(":");
+        alarm = { hours: parseInt(parts[0]), minutes: parseInt(parts[1]) };
+        document.getElementById("status").innerText = "✅ ตั้งปลุกเวลา " + input;
+      }
+    }
+  </script>
+</body>
+</html>
